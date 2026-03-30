@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Top-Down vs Bottom-Up Approach | Nanotechnology</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --bg: #050510;
+  --bg2: #0a0a1a;
+  --fg: #e8eaf6;
+  --muted: #7986cb;
+  --accent: #00e5ff;
+  --accent2: #7c4dff;
+  --accent3: #ff4081;
+  --card: rgba(15, 15, 40, 0.85);
+  --border: rgba(0, 229, 255, 0.15);
+  --glow: 0 0 30px rgba(0, 229, 255, 0.3);
+  --glow2: 0 0 30px rgba(124, 77, 255, 0.3);
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 400;
+}
+
+/* Particle canvas */
+#particles {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0; pointer-events: none;
+}
+
+/* Grid overlay */
+.grid-overlay {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  z-index: 1; pointer-events: none;
+}
+
+/* Presentation container */
+.presentation {
+  position: relative;
+  width: 100%; height: 100%;
+  z-index: 2;
+}
+
+/* Slides */
+.slide {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 60px 80px;
+  opacity: 0;
+  transform: translateX(80px) scale(0.95);
+  transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  visibility: hidden;
+}
+.slide.active {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+}
+.slide.exit-left {
+  opacity: 0;
+  transform: translateX(-80px) scale(0.95);
+}
+
+/* Slide number */
+.slide-number {
+  position: absolute;
+  top: 30px; right: 40px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  color: var(--accent);
+  opacity: 0.5;
+  letter-spacing: 2px;
+}
+
+/* Typography */
+.slide-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: clamp(28px, 4vw, 52px);
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+.slide-subtitle {
+  font-size: clamp(14px, 1.8vw, 22px);
+  color: var(--muted);
+  text-align: center;
+  margin-bottom: 40px;
+  font-weight: 300;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* Content layouts */
+.content-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 1100px;
+}
+.content-split {
+  display: flex;
+  gap: 60px;
+  width: 100%;
+  max-width: 1200px;
+  align-items: center;
+}
+.content-split .text-side { flex: 1; }
+.content-split .visual-side {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Bullet points */
+.bullet-list {
+  list-style: none;
+  padding: 0;
+}
+.bullet-list li {
+  position: relative;
+  padding: 12px 0 12px 30px;
+  font-size: clamp(15px, 1.5vw, 20px);
+  line-height: 1.6;
+  color: var(--fg);
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.5s ease;
+}
+.slide.active .bullet-list li {
+  opacity: 1;
+  transform: translateY(0);
+}
+.slide.active .bullet-list li:nth-child(1) { transition-delay: 0.2s; }
+.slide.active .bullet-list li:nth-child(2) { transition-delay: 0.35s; }
+.slide.active .bullet-list li:nth-child(3) { transition-delay: 0.5s; }
+.slide.active .bullet-list li:nth-child(4) { transition-delay: 0.65s; }
+.slide.active .bullet-list li:nth-child(5) { transition-delay: 0.8s; }
+.slide.active .bullet-list li:nth-child(6) { transition-delay: 0.95s; }
+.slide.active .bullet-list li:nth-child(7) { transition-delay: 1.1s; }
+
+.bullet-list li::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+}
+
+/* Cards */
+.info-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  backdrop-filter: blur(20px);
+  transition: all 0.4s ease;
+}
+.info-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  transform: translateY(-4px);
+}
+
+/* Icon boxes */
+.icon-box {
+  width: 60px; height: 60px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 16px;
+  position: relative;
+}
+.icon-box.cyan {
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--accent);
+  border: 1px solid rgba(0, 229, 255, 0.25);
+}
+.icon-box.purple {
+  background: rgba(124, 77, 255, 0.1);
+  color: var(--accent2);
+  border: 1px solid rgba(124, 77, 255, 0.25);
+}
+.icon-box.pink {
+  background: rgba(255, 64, 129, 0.1);
+  color: var(--accent3);
+  border: 1px solid rgba(255, 64, 129, 0.25);
+}
+
+/* Cards grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  width: 100%;
+}
+.card-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 24px;
+  text-align: center;
+  backdrop-filter: blur(20px);
+  transition: all 0.4s ease;
+  opacity: 0;
+  transform: translateY(30px);
+}
+.slide.active .card-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+.slide.active .card-item:nth-child(1) { transition-delay: 0.25s; }
+.slide.active .card-item:nth-child(2) { transition-delay: 0.4s; }
+.slide.active .card-item:nth-child(3) { transition-delay: 0.55s; }
+.card-item:hover {
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  transform: translateY(-6px);
+}
+.card-item .card-icon {
+  font-size: 32px;
+  margin-bottom: 14px;
+  display: block;
+}
+.card-item h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  color: var(--accent);
+  margin-bottom: 10px;
+  letter-spacing: 1px;
+}
+.card-item p {
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Comparison table */
+.compare-table {
+  width: 100%;
+  max-width: 900px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--card);
+  backdrop-filter: blur(20px);
+}
+.compare-table th {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  letter-spacing: 1px;
+  padding: 18px 24px;
+  text-align: left;
+}
+.compare-table th:first-child {
+  background: rgba(124, 77, 255, 0.15);
+  color: var(--accent2);
+}
+.compare-table th:nth-child(2) {
+  background: rgba(0, 229, 255, 0.1);
+  color: var(--accent);
+}
+.compare-table th:nth-child(3) {
+  background: rgba(255, 64, 129, 0.1);
+  color: var(--accent3);
+}
+.compare-table td {
+  padding: 14px 24px;
+  font-size: 15px;
+  border-top: 1px solid var(--border);
+  color: var(--fg);
+}
+.compare-table td:first-child {
+  font-weight: 600;
+  color: var(--muted);
+}
+.compare-table tr {
+  opacity: 0;
+  transform: translateX(-20px);
+  transition: all 0.5s ease;
+}
+.slide.active .compare-table tr:nth-child(1) { transition-delay: 0.2s; opacity: 1; transform: translateX(0); }
+.slide.active .compare-table tr:nth-child(2) { transition-delay: 0.3s; opacity: 1; transform: translateX(0); }
+.slide.active .compare-table tr:nth-child(3) { transition-delay: 0.4s; opacity: 1; transform: translateX(0); }
+.slide.active .compare-table tr:nth-child(4) { transition-delay: 0.5s; opacity: 1; transform: translateX(0); }
+.slide.active .compare-table tr:nth-child(5) { transition-delay: 0.6s; opacity: 1; transform: translateX(0); }
+.slide.active .compare-table tr:nth-child(6) { transition-delay: 0.7s; opacity: 1; transform: translateX(0); }
+.slide.active .compare-table tr:nth-child(7) { transition-delay: 0.8s; opacity: 1; transform: translateX(0); }
+
+/* Flow diagram */
+.flow-container {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 20px;
+}
+.flow-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 140px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.5s ease;
+}
+.slide.active .flow-step { opacity: 1; transform: scale(1); }
+.slide.active .flow-step:nth-child(1) { transition-delay: 0.2s; }
+.slide.active .flow-step:nth-child(3) { transition-delay: 0.4s; }
+.slide.active .flow-step:nth-child(5) { transition-delay: 0.6s; }
+.slide.active .flow-step:nth-child(7) { transition-delay: 0.8s; }
+.slide.active .flow-step:nth-child(9) { transition-delay: 1.0s; }
+
+.flow-circle {
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin-bottom: 10px;
+  position: relative;
+}
+.flow-circle.cyan {
+  background: rgba(0, 229, 255, 0.12);
+  border: 2px solid var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.2);
+}
+.flow-circle.purple {
+  background: rgba(124, 77, 255, 0.12);
+  border: 2px solid var(--accent2);
+  color: var(--accent2);
+  box-shadow: 0 0 20px rgba(124, 77, 255, 0.2);
+}
+.flow-circle.pink {
+  background: rgba(255, 64, 129, 0.12);
+  border: 2px solid var(--accent3);
+  color: var(--accent3);
+  box-shadow: 0 0 20px rgba(255, 64, 129, 0.2);
+}
+.flow-label {
+  font-size: 13px;
+  color: var(--fg);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.flow-arrow {
+  font-size: 24px;
+  color: var(--accent);
+  margin: 0 4px;
+  align-self: center;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.slide.active .flow-arrow { opacity: 0.6; }
+.slide.active .flow-arrow:nth-child(2) { transition-delay: 0.3s; }
+.slide.active .flow-arrow:nth-child(4) { transition-delay: 0.5s; }
+.slide.active .flow-arrow:nth-child(6) { transition-delay: 0.7s; }
+.slide.active .flow-arrow:nth-child(8) { transition-delay: 0.9s; }
+
+/* 3D Visuals */
+.scene-3d {
+  perspective: 800px;
+  width: 300px; height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* 3D Atom */
+.atom-3d {
+  position: relative;
+  width: 200px; height: 200px;
+  transform-style: preserve-3d;
+  animation: atomRotate 8s linear infinite;
+}
+.atom-nucleus {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent), var(--accent2));
+  box-shadow: 0 0 30px var(--accent), 0 0 60px rgba(0,229,255,0.3);
+}
+.orbit {
+  position: absolute;
+  top: 50%; left: 50%;
+  border: 1.5px solid rgba(0,229,255,0.25);
+  border-radius: 50%;
+  transform-style: preserve-3d;
+}
+.orbit:nth-child(2) {
+  width: 120px; height: 120px;
+  margin: -60px 0 0 -60px;
+  transform: rotateX(70deg);
+  animation: orbitSpin 3s linear infinite;
+}
+.orbit:nth-child(3) {
+  width: 140px; height: 140px;
+  margin: -70px 0 0 -70px;
+  transform: rotateY(60deg) rotateZ(30deg);
+  animation: orbitSpin 4s linear infinite reverse;
+}
+.orbit:nth-child(4) {
+  width: 160px; height: 160px;
+  margin: -80px 0 0 -80px;
+  transform: rotateX(30deg) rotateY(80deg);
+  animation: orbitSpin 5s linear infinite;
+}
+.electron {
+  position: absolute;
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  top: -5px; left: 50%;
+  margin-left: -5px;
+}
+
+@keyframes atomRotate {
+  from { transform: rotateY(0deg) rotateX(15deg); }
+  to { transform: rotateY(360deg) rotateX(15deg); }
+}
+@keyframes orbitSpin {
+  from { transform: rotateX(70deg) rotateZ(0deg); }
+  to { transform: rotateX(70deg) rotateZ(360deg); }
+}
+
+/* 3D Block breakdown */
+.block-scene {
+  perspective: 600px;
+  width: 320px; height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.big-block {
+  width: 120px; height: 120px;
+  transform-style: preserve-3d;
+  transform: rotateX(-20deg) rotateY(30deg);
+  animation: blockFloat 4s ease-in-out infinite;
+  position: relative;
+}
+.block-face {
+  position: absolute;
+  width: 120px; height: 120px;
+  border: 1.5px solid rgba(0,229,255,0.4);
+  background: rgba(0,229,255,0.05);
+  backdrop-filter: blur(4px);
+}
+.block-face.front { transform: translateZ(60px); }
+.block-face.back { transform: rotateY(180deg) translateZ(60px); }
+.block-face.left { transform: rotateY(-90deg) translateZ(60px); }
+.block-face.right { transform: rotateY(90deg) translateZ(60px); }
+.block-face.top { transform: rotateX(90deg) translateZ(60px); }
+.block-face.bottom { transform: rotateX(-90deg) translateZ(60px); }
+
+.small-blocks {
+  position: absolute;
+  bottom: 10px; right: 10px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 160px;
+  justify-content: center;
+}
+.sblock {
+  width: 30px; height: 30px;
+  transform-style: preserve-3d;
+  transform: rotateX(-20deg) rotateY(30deg);
+  animation: smallFloat 3s ease-in-out infinite;
+  position: relative;
+}
+.sblock .block-face {
+  width: 30px; height: 30px;
+}
+.sblock .block-face.front { transform: translateZ(15px); }
+.sblock .block-face.back { transform: rotateY(180deg) translateZ(15px); }
+.sblock .block-face.left { transform: rotateY(-90deg) translateZ(15px); }
+.sblock .block-face.right { transform: rotateY(90deg) translateZ(15px); }
+.sblock .block-face.top { transform: rotateX(90deg) translateZ(15px); }
+.sblock .block-face.bottom { transform: rotateX(-90deg) translateZ(15px); }
+.sblock:nth-child(2) { animation-delay: 0.2s; }
+.sblock:nth-child(3) { animation-delay: 0.4s; }
+.sblock:nth-child(4) { animation-delay: 0.1s; }
+.sblock:nth-child(5) { animation-delay: 0.3s; }
+.sblock:nth-child(6) { animation-delay: 0.5s; }
+.sblock:nth-child(7) { animation-delay: 0.15s; }
+.sblock:nth-child(8) { animation-delay: 0.35s; }
+.sblock:nth-child(9) { animation-delay: 0.45s; }
+
+.arrow-down-3d {
+  position: absolute;
+  left: 50%; bottom: 80px;
+  transform: translateX(-50%);
+  color: var(--accent);
+  font-size: 28px;
+  animation: arrowPulse 1.5s ease-in-out infinite;
+}
+@keyframes blockFloat {
+  0%, 100% { transform: rotateX(-20deg) rotateY(30deg) translateY(0); }
+  50% { transform: rotateX(-20deg) rotateY(30deg) translateY(-12px); }
+}
+@keyframes smallFloat {
+  0%, 100% { transform: rotateX(-20deg) rotateY(30deg) translateY(0); }
+  50% { transform: rotateX(-20deg) rotateY(30deg) translateY(-6px); }
+}
+@keyframes arrowPulse {
+  0%, 100% { opacity: 0.4; transform: translateX(-50%) translateY(0); }
+  50% { opacity: 1; transform: translateX(-50%) translateY(6px); }
+}
+
+/* 3D Atoms combining */
+.combine-scene {
+  perspective: 600px;
+  width: 320px; height: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.floating-atom {
+  position: absolute;
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+}
+.floating-atom:nth-child(1) {
+  background: radial-gradient(circle, rgba(0,229,255,0.8), rgba(0,229,255,0.2));
+  box-shadow: 0 0 20px rgba(0,229,255,0.5);
+  color: #fff;
+  top: 30px; left: 30px;
+  animation: floatToCenter1 4s ease-in-out infinite;
+}
+.floating-atom:nth-child(2) {
+  background: radial-gradient(circle, rgba(124,77,255,0.8), rgba(124,77,255,0.2));
+  box-shadow: 0 0 20px rgba(124,77,255,0.5);
+  color: #fff;
+  top: 20px; right: 40px;
+  animation: floatToCenter2 4s ease-in-out infinite;
+}
+.floating-atom:nth-child(3) {
+  background: radial-gradient(circle, rgba(255,64,129,0.8), rgba(255,64,129,0.2));
+  box-shadow: 0 0 20px rgba(255,64,129,0.5);
+  color: #fff;
+  bottom: 30px; left: 40px;
+  animation: floatToCenter3 4s ease-in-out infinite;
+}
+.floating-atom:nth-child(4) {
+  background: radial-gradient(circle, rgba(0,229,255,0.8), rgba(0,229,255,0.2));
+  box-shadow: 0 0 20px rgba(0,229,255,0.5);
+  color: #fff;
+  bottom: 40px; right: 30px;
+  animation: floatToCenter4 4s ease-in-out infinite;
+}
+.center-structure {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,229,255,0.3), rgba(124,77,255,0.2), transparent);
+  border: 2px solid rgba(0,229,255,0.4);
+  box-shadow: 0 0 40px rgba(0,229,255,0.2), 0 0 80px rgba(124,77,255,0.1);
+  animation: structurePulse 3s ease-in-out infinite;
+}
+
+@keyframes floatToCenter1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(70px, 60px) scale(0.7); }
+}
+@keyframes floatToCenter2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-60px, 70px) scale(0.7); }
+}
+@keyframes floatToCenter3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(60px, -60px) scale(0.7); }
+}
+@keyframes floatToCenter4 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-70px, -50px) scale(0.7); }
+}
+@keyframes structurePulse {
+  0%, 100% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* Ball Mill */
+.ballmill-scene {
+  perspective: 600px;
+  width: 320px; height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.mill-cylinder {
+  width: 200px; height: 120px;
+  border: 2px solid rgba(0,229,255,0.5);
+  border-radius: 60px;
+  background: rgba(0,229,255,0.04);
+  position: relative;
+  overflow: hidden;
+  animation: millRotate 3s linear infinite;
+  box-shadow: 0 0 30px rgba(0,229,255,0.1), inset 0 0 30px rgba(0,229,255,0.05);
+}
+.mill-ball {
+  position: absolute;
+  border-radius: 50%;
+}
+.mill-ball:nth-child(1) {
+  width: 22px; height: 22px;
+  background: radial-gradient(circle at 35% 35%, #aaa, #555);
+  top: 20px; left: 30px;
+}
+.mill-ball:nth-child(2) {
+  width: 18px; height: 18px;
+  background: radial-gradient(circle at 35% 35%, #bbb, #666);
+  top: 60px; left: 80px;
+}
+.mill-ball:nth-child(3) {
+  width: 20px; height: 20px;
+  background: radial-gradient(circle at 35% 35%, #999, #444);
+  top: 30px; left: 140px;
+}
+.mill-ball:nth-child(4) {
+  width: 16px; height: 16px;
+  background: radial-gradient(circle at 35% 35%, #ccc, #777);
+  top: 70px; left: 50px;
+}
+.mill-ball:nth-child(5) {
+  width: 24px; height: 24px;
+  background: radial-gradient(circle at 35% 35%, #aaa, #555);
+  top: 50px; left: 120px;
+}
+.mill-powder {
+  position: absolute;
+  bottom: 8px; left: 20px; right: 20px;
+  height: 20px;
+  background: linear-gradient(to top, rgba(0,229,255,0.3), transparent);
+  border-radius: 10px;
+}
+.mill-axis {
+  position: absolute;
+  width: 240px; height: 4px;
+  background: linear-gradient(90deg, transparent, rgba(0,229,255,0.4), transparent);
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.mill-support-left, .mill-support-right {
+  position: absolute;
+  width: 30px; height: 50px;
+  border: 1.5px solid rgba(0,229,255,0.3);
+  border-top: none;
+  bottom: -10px;
+}
+.mill-support-left { left: 30px; border-radius: 0 0 8px 8px; }
+.mill-support-right { right: 30px; border-radius: 0 0 8px 8px; }
+
+@keyframes millRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Gel formation */
+.gel-visual {
+  width: 280px; height: 220px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.gel-container {
+  width: 140px; height: 160px;
+  border: 2px solid rgba(0,229,255,0.3);
+  border-top: none;
+  border-radius: 0 0 20px 20px;
+  position: relative;
+  overflow: hidden;
+  background: rgba(0,229,255,0.03);
+}
+.gel-liquid {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 60%;
+  background: linear-gradient(to top, rgba(0,229,255,0.25), rgba(124,77,255,0.15), transparent);
+  animation: gelForm 4s ease-in-out infinite;
+  border-radius: 0 0 18px 18px;
+}
+.gel-bubble {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(0,229,255,0.3);
+  animation: bubbleRise 3s ease-in-out infinite;
+}
+.gel-bubble:nth-child(2) { width: 12px; height: 12px; bottom: 20px; left: 30px; animation-delay: 0.5s; }
+.gel-bubble:nth-child(3) { width: 8px; height: 8px; bottom: 10px; left: 70px; animation-delay: 1s; }
+.gel-bubble:nth-child(4) { width: 10px; height: 10px; bottom: 15px; left: 100px; animation-delay: 1.5s; }
+
+@keyframes gelForm {
+  0%, 100% { height: 60%; opacity: 0.8; }
+  50% { height: 75%; opacity: 1; }
+}
+@keyframes bubbleRise {
+  0%, 100% { transform: translateY(0); opacity: 0.6; }
+  50% { transform: translateY(-30px); opacity: 0; }
+}
+
+/* Title slide special */
+.title-visual {
+  position: absolute;
+  width: 100%; height: 100%;
+  top: 0; left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.hex-grid {
+  position: absolute;
+  width: 500px; height: 500px;
+  opacity: 0.15;
+}
+.hex {
+  position: absolute;
+  width: 80px; height: 80px;
+  border: 1px solid var(--accent);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  animation: hexFloat 6s ease-in-out infinite;
+}
+.hex:nth-child(1) { top: 0; left: 50%; animation-delay: 0s; }
+.hex:nth-child(2) { top: 70px; left: 20%; animation-delay: 0.5s; }
+.hex:nth-child(3) { top: 70px; left: 80%; animation-delay: 1s; }
+.hex:nth-child(4) { top: 140px; left: 5%; animation-delay: 1.5s; }
+.hex:nth-child(5) { top: 140px; left: 50%; animation-delay: 0.3s; }
+.hex:nth-child(6) { top: 140px; left: 95%; transform: scale(0.8); animation-delay: 0.8s; }
+.hex:nth-child(7) { top: 210px; left: 20%; animation-delay: 1.2s; }
+.hex:nth-child(8) { top: 210px; left: 80%; animation-delay: 0.6s; }
+.hex:nth-child(9) { top: 280px; left: 50%; animation-delay: 1.8s; }
+.hex:nth-child(10) { top: 350px; left: 20%; animation-delay: 0.2s; }
+.hex:nth-child(11) { top: 350px; left: 80%; animation-delay: 1.4s; }
+
+@keyframes hexFloat {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+  50% { transform: translateY(-15px) scale(1.05); opacity: 1; }
+}
+
+/* Navigation */
+.nav-bar {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  z-index: 100;
+  background: rgba(10, 10, 26, 0.9);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  padding: 10px 24px;
+  backdrop-filter: blur(20px);
+}
+.nav-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--accent);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+.nav-btn:hover {
+  background: rgba(0, 229, 255, 0.1);
+  border-color: var(--accent);
+  box-shadow: 0 0 15px rgba(0,229,255,0.3);
+}
+.slide-dots {
+  display: flex;
+  gap: 6px;
+}
+.dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.dot.active {
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  width: 24px;
+  border-radius: 4px;
+}
+.slide-counter {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* Section label */
+.section-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.6;
+  margin-bottom: 8px;
+}
+
+/* Advantages/Disadvantages icon rows */
+.icon-row {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 20px;
+}
+.icon-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 24px;
+  width: 260px;
+  backdrop-filter: blur(20px);
+  transition: all 0.4s ease;
+  opacity: 0;
+  transform: translateY(20px);
+}
+.slide.active .icon-card { opacity: 1; transform: translateY(0); }
+.slide.active .icon-card:nth-child(1) { transition-delay: 0.25s; }
+.slide.active .icon-card:nth-child(2) { transition-delay: 0.4s; }
+.slide.active .icon-card:nth-child(3) { transition-delay: 0.55s; }
+.icon-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  transform: translateY(-4px);
+}
+.icon-card i {
+  font-size: 22px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+.icon-card h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.icon-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+/* Conclusion */
+.conclusion-box {
+  background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(124,77,255,0.08));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 40px;
+  max-width: 800px;
+  text-align: center;
+  backdrop-filter: blur(20px);
+}
+
+/* Applications */
+.app-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 30px;
+  backdrop-filter: blur(20px);
+  text-align: center;
+  transition: all 0.4s ease;
+  opacity: 0;
+  transform: translateY(30px);
+}
+.slide.active .app-card { opacity: 1; transform: translateY(0); }
+.slide.active .app-card:nth-child(1) { transition-delay: 0.25s; }
+.slide.active .app-card:nth-child(2) { transition-delay: 0.4s; }
+.slide.active .app-card:nth-child(3) { transition-delay: 0.55s; }
+.app-card:hover {
+  border-color: var(--accent);
+  box-shadow: var(--glow);
+  transform: translateY(-6px);
+}
+.app-icon-large {
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 18px;
+}
+.app-card h4 {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 15px;
+  margin-bottom: 12px;
+  color: var(--accent);
+}
+.app-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .slide { padding: 40px 24px; }
+  .content-split { flex-direction: column; gap: 30px; }
+  .scene-3d, .block-scene, .combine-scene, .ballmill-scene { width: 220px; height: 220px; }
+  .compare-table { font-size: 13px; }
+  .compare-table th, .compare-table td { padding: 10px 14px; }
+  .flow-container { flex-direction: column; }
+  .flow-arrow { transform: rotate(90deg); }
+  .icon-row { flex-direction: column; align-items: center; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 0; }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+<div class="grid-overlay"></div>
+
+<div class="presentation" id="presentation">
+
+  <!-- Slide 1: Title -->
+  <div class="slide active" data-slide="0">
+    <div class="slide-number">01 / 13</div>
+    <div class="title-visual">
+      <div class="hex-grid">
+        <div class="hex"></div><div class="hex"></div><div class="hex"></div>
+        <div class="hex"></div><div class="hex"></div><div class="hex"></div>
+        <div class="hex"></div><div class="hex"></div><div class="hex"></div>
+        <div class="hex"></div><div class="hex"></div>
+      </div>
+    </div>
+    <div class="content-center" style="position:relative; z-index:2;">
+      <div class="section-label">Nanotechnology</div>
+      <h1 class="slide-title" style="font-size:clamp(32px,5vw,64px);">Top-Down vs Bottom-Up<br>Approach</h1>
+      <p class="slide-subtitle">Fabrication Methods in Nanotechnology</p>
+      <div style="display:flex; gap:40px; margin-top:30px; opacity:0; animation: fadeUp 1s 0.6s forwards;">
+        <div style="text-align:center;">
+          <div style="font-family:'Orbitron'; font-size:28px; color:var(--accent); font-weight:900;">1-100</div>
+          <div style="font-size:13px; color:var(--muted); letter-spacing:2px;">NM SCALE</div>
+        </div>
+        <div style="width:1px; background:var(--border);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Orbitron'; font-size:28px; color:var(--accent2); font-weight:900;">2</div>
+          <div style="font-size:13px; color:var(--muted); letter-spacing:2px;">APPROACHES</div>
+        </div>
+        <div style="width:1px; background:var(--border);"></div>
+        <div style="text-align:center;">
+          <div style="font-family:'Orbitron'; font-size:28px; color:var(--accent3); font-weight:900;">INF</div>
+          <div style="font-size:13px; color:var(--muted); letter-spacing:2px;">APPLICATIONS</div>
+        </div>
+      </div>
+    </div>
+    <style>
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    </style>
+  </div>
+
+  <!-- Slide 2: Introduction -->
+  <div class="slide" data-slide="1">
+    <div class="slide-number">02 / 13</div>
+    <div class="content-split">
+      <div class="text-side">
+        <div class="section-label">Introduction</div>
+        <h2 class="slide-title" style="text-align:left; font-size:clamp(24px,3.5vw,42px);">What is Nanotechnology?</h2>
+        <ul class="bullet-list" style="margin-top:24px;">
+          <li>Manipulation of matter at 1-100 nanometer scale</li>
+          <li>Properties differ significantly from bulk materials</li>
+          <li>Enables control at atomic and molecular levels</li>
+          <li>Foundation of next-generation electronics, medicine, and materials</li>
+          <li>Two primary fabrication strategies: Top-Down and Bottom-Up</li>
+        </ul>
+      </div>
+      <div class="visual-side">
+        <div class="scene-3d">
+          <div class="atom-3d">
+            <div class="atom-nucleus"></div>
+            <div class="orbit"><div class="electron"></div></div>
+            <div class="orbit"><div class="electron"></div></div>
+            <div class="orbit"><div class="electron"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 3: Top-Down Approach -->
+  <div class="slide" data-slide="2">
+    <div class="slide-number">03 / 13</div>
+    <div class="content-split">
+      <div class="text-side">
+        <div class="section-label">Approach 01</div>
+        <h2 class="slide-title" style="text-align:left; font-size:clamp(24px,3.5vw,42px);">Top-Down Approach</h2>
+        <ul class="bullet-list" style="margin-top:24px;">
+          <li>Starts with a bulk material and carves out nanostructures</li>
+          <li>Like sculpting: removing material to achieve desired shape</li>
+          <li>Relies on external energy to break down materials</li>
+          <li><strong style="color:var(--accent);">Lithography</strong> — patterning using light or electron beams</li>
+          <li><strong style="color:var(--accent);">Etching</strong> — chemical or plasma removal of layers</li>
+          <li><strong style="color:var(--accent);">Ball Milling</strong> — mechanical grinding into nanoparticles</li>
+        </ul>
+      </div>
+      <div class="visual-side">
+        <div class="block-scene">
+          <div class="big-block">
+            <div class="block-face front"></div>
+            <div class="block-face back"></div>
+            <div class="block-face left"></div>
+            <div class="block-face right"></div>
+            <div class="block-face top"></div>
+            <div class="block-face bottom"></div>
+          </div>
+          <div class="arrow-down-3d"><i class="fas fa-chevron-down"></i></div>
+          <div class="small-blocks">
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+            <div class="sblock"><div class="block-face front"></div><div class="block-face back"></div><div class="block-face left"></div><div class="block-face right"></div><div class="block-face top"></div><div class="block-face bottom"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 4: Advantages of Top-Down -->
+  <div class="slide" data-slide="3">
+    <div class="slide-number">04 / 13</div>
+    <div class="content-center">
+      <div class="section-label">Top-Down</div>
+      <h2 class="slide-title">Advantages</h2>
+      <div class="icon-row">
+        <div class="icon-card">
+          <div class="icon-box cyan"><i class="fas fa-crosshairs"></i></div>
+          <div>
+            <h4 style="color:var(--accent);">Precise Control</h4>
+            <p>Exact patterning and positioning of nanostructures using lithography</p>
+          </div>
+        </div>
+        <div class="icon-card">
+          <div class="icon-box purple"><i class="fas fa-industry"></i></div>
+          <div>
+            <h4 style="color:var(--accent2);">Industrial Scale</h4>
+            <p>Well-established semiconductor manufacturing processes</p>
+          </div>
+        </div>
+        <div class="icon-card">
+          <div class="icon-box pink"><i class="fas fa-microchip"></i></div>
+          <div>
+            <h4 style="color:var(--accent3);">Mass Production</h4>
+            <p>Parallel processing enables high-throughput fabrication</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 5: Disadvantages of Top-Down -->
+  <div class="slide" data-slide="4">
+    <div class="slide-number">05 / 13</div>
+    <div class="content-center">
+      <div class="section-label">Top-Down</div>
+      <h2 class="slide-title">Disadvantages</h2>
+      <div class="icon-row">
+        <div class="icon-card">
+          <div class="icon-box pink"><i class="fas fa-trash-alt"></i></div>
+          <div>
+            <h4 style="color:var(--accent3);">Material Wastage</h4>
+            <p>Etching and milling remove significant amounts of raw material</p>
+          </div>
+        </div>
+        <div class="icon-card">
+          <div class="icon-box pink"><i class="fas fa-search-minus"></i></div>
+          <div>
+            <h4 style="color:var(--accent3);">Limited Resolution</h4>
+            <p>Diffraction limits optical lithography to ~10nm feature sizes</p>
+          </div>
+        </div>
+        <div class="icon-card">
+          <div class="icon-box pink"><i class="fas fa-wave-square"></i></div>
+          <div>
+            <h4 style="color:var(--accent3);">Surface Damage</h4>
+            <p>High-energy processes introduce defects and roughness</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 6: Bottom-Up Approach -->
+  <div class="slide" data-slide="5">
+    <div class="slide-number">06 / 13</div>
+    <div class="content-split">
+      <div class="text-side">
+        <div class="section-label">Approach 02</div>
+        <h2 class="slide-title" style="text-align:left; font-size:clamp(24px,3.5vw,42px);">Bottom-Up Approach</h2>
+        <ul class="bullet-list" style="margin-top:24px;">
+          <li>Builds nanostructures atom by atom, molecule by molecule</li>
+          <li>Like building with LEGO blocks — assembling from the ground up</li>
+          <li>Leverages self-assembly and chemical synthesis</li>
+          <li><strong style="color:var(--accent2);">Chemical Vapor Deposition</strong> — gas-phase material growth</li>
+          <li><strong style="color:var(--accent2);">Self-Assembly</strong> — molecules arrange themselves</li>
+          <li><strong style="color:var(--accent2);">Sol-Gel Process</strong> — solution-based nanoparticle formation</li>
+        </ul>
+      </div>
+      <div class="visual-side">
+        <div class="combine-scene">
+          <div class="floating-atom">Si</div>
+          <div class="floating-atom">O</div>
+          <div class="floating-atom">Ti</div>
+          <div class="floating-atom">Fe</div>
+          <div class="center-structure"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 7: Sol-Gel Method -->
+  <div class="slide" data-slide="6">
+    <div class="slide-number">07 / 13</div>
+    <div class="content-center">
+      <div class="section-label">Bottom-Up Method</div>
+      <h2 class="slide-title">Sol-Gel Process</h2>
+      <p style="color:var(--muted); text-align:center; max-width:600px; margin-bottom:20px; font-size:16px;">
+        A wet-chemical method producing solid materials from small molecules through a solution-based transition from liquid sol to solid gel.
+      </p>
+      <div class="flow-container">
+        <div class="flow-step">
+          <div class="flow-circle cyan"><i class="fas fa-flask"></i></div>
+          <div class="flow-label">Precursor<br>Solution</div>
+        </div>
+        <div class="flow-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="flow-step">
+          <div class="flow-circle purple"><i class="fas fa-sync-alt"></i></div>
+          <div class="flow-label">Hydrolysis<br>& Condensation</div>
+        </div>
+        <div class="flow-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="flow-step">
+          <div class="flow-circle cyan"><i class="fas fa-water"></i></div>
+          <div class="flow-label">Sol<br>Formation</div>
+        </div>
+        <div class="flow-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="flow-step">
+          <div class="flow-circle purple"><i class="fas fa-cubes"></i></div>
+          <div class="flow-label">Gelation<br>Network</div>
+        </div>
+        <div class="flow-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="flow-step">
+          <div class="flow-circle pink"><i class="fas fa-fire"></i></div>
+          <div class="flow-label">Drying &<br>Calcination</div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:center; margin-top:20px;">
+        <div class="gel-visual">
+          <div class="gel-container">
+            <div class="gel-liquid"></div>
+            <div class="gel-bubble"></div>
+            <div class="gel-bubble"></div>
+            <div class="gel-bubble"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 8: Ball Milling Method -->
+  <div class="slide" data-slide="7">
+    <div class="slide-number">08 / 13</div>
+    <div class="content-split">
+      <div class="text-side">
+        <div class="section-label">Top-Down Method</div>
+        <h2 class="slide-title" style="text-align:left; font-size:clamp(24px,3.5vw,42px);">Ball Milling</h2>
+        <ul class="bullet-list" style="margin-top:24px;">
+          <li>Mechanical method using rotating cylindrical chamber</li>
+          <li>Hard grinding balls impact and reduce particle size</li>
+          <li>Produces nanoparticles from bulk materials through repeated fracture</li>
+          <li>Variables: speed, time, ball-to-powder ratio, milling medium</li>
+          <li>Used for metals, ceramics, and composite nanoparticles</li>
+          <li>Can achieve particle sizes below 10nm with extended milling</li>
+        </ul>
+      </div>
+      <div class="visual-side">
+        <div class="ballmill-scene">
+          <div class="mill-cylinder">
+            <div class="mill-ball"></div>
+            <div class="mill-ball"></div>
+            <div class="mill-ball"></div>
+            <div class="mill-ball"></div>
+            <div class="mill-ball"></div>
+            <div class="mill-powder"></div>
+          </div>
+          <div class="mill-support-left"></div>
+          <div class="mill-support-right"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 9: Advantages of Bottom-Up -->
+  <div class="slide" data-slide="8">
+    <div class="slide-number">09 / 13</div>
+    <div class="content-center">
+      <div class="section-label">Bottom-Up</div>
+      <h2 class="slide-title">Advantages</h2>
+      <div class="icon-row">
+        <div class="icon-card">
+          <div class="icon-box cyan"><i class="fas fa-leaf"></i></div>
+          <div>
+            <h4 style="color:var(--accent);">Minimal Waste</h4>
+            <p>Atoms are placed exactly where needed — near-zero material loss</p>
+          </div>
+        </div>
+        <div class="icon-card">
+          <div class="icon-box purple"><i class="fas fa-atom"></i></div>
+          <div>
+            <h4 style="color:var(--accent2);">Atomic Precision</h4>
+            <p>Control at the individual atom and molecule level</p>
+          </div>
+        </div>
+        <div class="icon-card">
+          <div class="icon-box cyan"><i class="fas fa-gem"></i></div>
+          <div>
+            <h4 style="color:var(--accent);">Superior Quality</h4>
+            <p>Fewer structural defects compared to mechanically processed materials</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 10: Disadvantages of Bottom-Up -->
+  <div class="slide" data-slide="9">
+    <div class="slide-number">10 / 13</div>
+    <div class="content-center">
+      <div class="section-label">Bottom-Up</div>
+      <h2 class="slide-title">Disadvantages</h2>
+      <div class="icon-row">
+        <div class="icon-card">
+          <div class="icon-box pink"><i class="fas fa-cogs"></i></div>
+          <div>
+            <h4 style="color:var(--accent3);">Complex Process</h4>
+            <p>Requires precise control of temperature, pressure, and chemical environment</p>
+          </div>
+        </div>
+        <div class="icon-card">
+          <div class="icon-box pink"><i class="fas fa-hourglass-half"></i></div>
+          <div>
+            <h4 style="color:var(--accent3);">Time-Consuming</h4>
+            <p>Self-assembly and growth processes can take hours to days</p>
+          </div>
+        </div>
+        <div class="icon-card">
+          <div class="icon-box pink"><i class="fas fa-expand-arrows-alt"></i></div>
+          <div>
+            <h4 style="color:var(--accent3);">Scalability Issues</h4>
+            <p>Difficult to scale up for industrial mass production</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 11: Comparison Table -->
+  <div class="slide" data-slide="10">
+    <div class="slide-number">11 / 13</div>
+    <div class="content-center">
+      <div class="section-label">Comparison</div>
+      <h2 class="slide-title" style="font-size:clamp(24px,3.5vw,40px);">Top-Down vs Bottom-Up</h2>
+      <table class="compare-table" style="margin-top:24px;">
+        <thead>
+          <tr>
+            <th>Parameter</th>
+            <th>Top-Down</th>
+            <th>Bottom-Up</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Starting Material</td>
+            <td>Bulk material</td>
+            <td>Atoms / Molecules</td>
+          </tr>
+          <tr>
+            <td>Method</td>
+            <td>Material removal</td>
+            <td>Material assembly</td>
+          </tr>
+          <tr>
+            <td>Precision</td>
+            <td>Limited by tools</td>
+            <td>Atomic-level</td>
+          </tr>
+          <tr>
+            <td>Waste</td>
+            <td>High wastage</td>
+            <td>Near-zero waste</td>
+          </tr>
+          <tr>
+            <td>Defects</td>
+            <td>Surface damage</td>
+            <td>Minimal defects</td>
+          </tr>
+          <tr>
+            <td>Scalability</td>
+            <td>Industrial scale</td>
+            <td>Laboratory scale</td>
+          </tr>
+          <tr>
+            <td>Examples</td>
+            <td>Lithography, Etching</td>
+            <td>Sol-Gel, CVD, Self-Assembly</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Slide 12: Applications -->
+  <div class="slide" data-slide="11">
+    <div class="slide-number">12 / 13</div>
+    <div class="content-center">
+      <div class="section-label">Real World</div>
+      <h2 class="slide-title">Applications</h2>
+      <div class="cards-grid" style="margin-top:30px; max-width:960px;">
+        <div class="app-card">
+          <div class="app-icon-large" style="background:rgba(0,229,255,0.1); color:var(--accent); border:1.5px solid rgba(0,229,255,0.25);">
+            <i class="fas fa-microchip"></i>
+          </div>
+          <h4>Electronics</h4>
+          <p>Nanotransistors, quantum dots, flexible displays, and nanoscale interconnects</p>
+        </div>
+        <div class="app-card">
+          <div class="app-icon-large" style="background:rgba(124,77,255,0.1); color:var(--accent2); border:1.5px solid rgba(124,77,255,0.25);">
+            <i class="fas fa-heartbeat"></i>
+          </div>
+          <h4>Medicine</h4>
+          <p>Targeted drug delivery, biosensors, tissue engineering, and diagnostic imaging</p>
+        </div>
+        <div class="app-card">
+          <div class="app-icon-large" style="background:rgba(255,64,129,0.1); color:var(--accent3); border:1.5px solid rgba(255,64,129,0.25);">
+            <i class="fas fa-solar-panel"></i>
+          </div>
+          <h4>Energy</h4>
+          <p>Solar cells, hydrogen storage, battery electrodes, and fuel cell catalysts</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide 13: Conclusion -->
+  <div class="slide" data-slide="12">
+    <div class="slide-number">13 / 13</div>
+    <div class="content-center">
+      <div class="section-label">Summary</div>
+      <h2 class="slide-title" style="font-size:clamp(24px,3.5vw,44px);">Conclusion</h2>
+      <div class="conclusion-box" style="margin-top:30px;">
+        <div style="display:flex; gap:40px; flex-wrap:wrap; justify-content:center; margin-bottom:30px;">
+          <div style="text-align:center; flex:1; min-width:200px;">
+            <div class="icon-box cyan" style="margin:0 auto 12px;"><i class="fas fa-arrow-down"></i></div>
+            <h4 style="font-family:'Orbitron'; font-size:14px; color:var(--accent); margin-bottom:8px;">Top-Down</h4>
+            <p style="font-size:15px; color:var(--muted); line-height:1.5;">Best for industrial-scale production where precision patterning is critical — semiconductor industry standard</p>
+          </div>
+          <div style="width:1px; background:var(--border); align-self:stretch;"></div>
+          <div style="text-align:center; flex:1; min-width:200px;">
+            <div class="icon-box purple" style="margin:0 auto 12px;"><i class="fas fa-arrow-up"></i></div>
+            <h4 style="font-family:'Orbitron'; font-size:14px; color:var(--accent2); margin-bottom:8px;">Bottom-Up</h4>
+            <p style="font-size:15px; color:var(--muted); line-height:1.5;">Ideal for atomic-level precision and defect-free nanostructures — the future of nanofabrication</p>
+          </div>
+        </div>
+        <p style="font-size:17px; color:var(--fg); line-height:1.7; max-width:600px; margin:0 auto;">
+          The future of nanotechnology lies in <strong style="color:var(--accent);">hybrid approaches</strong> — combining the scalability of top-down with the precision of bottom-up to unlock unprecedented material capabilities.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Navigation -->
+<nav class="nav-bar" aria-label="Slide navigation">
+  <button class="nav-btn" id="prevBtn" aria-label="Previous slide"><i class="fas fa-chevron-left"></i></button>
+  <div class="slide-dots" id="slideDots"></div>
+  <span class="slide-counter" id="slideCounter">01 / 13</span>
+  <button class="nav-btn" id="nextBtn" aria-label="Next slide"><i class="fas fa-chevron-right"></i></button>
+</nav>
+
+<script>
+// Particle background
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+let mouse = { x: -1000, y: -1000 };
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+document.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.8 + 0.3;
+    this.speedX = (Math.random() - 0.5) * 0.4;
+    this.speedY = (Math.random() - 0.5) * 0.4;
+    this.opacity = Math.random() * 0.5 + 0.1;
+    // Cyan or purple tint
+    this.color = Math.random() > 0.5 ? '0, 229, 255' : '124, 77, 255';
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    // Mouse repulsion
+    const dx = this.x - mouse.x;
+    const dy = this.y - mouse.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist < 120) {
+      const force = (120 - dist) / 120;
+      this.x += (dx / dist) * force * 1.5;
+      this.y += (dy / dist) * force * 1.5;
+    }
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+  }
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.color}, ${this.opacity})`;
+    ctx.fill();
+  }
+}
+
+// Initialize particles
+const particleCount = Math.min(120, Math.floor((window.innerWidth * window.innerHeight) / 12000));
+for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+
+function drawConnections() {
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 130) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(0, 229, 255, ${0.08 * (1 - dist / 130)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  drawConnections();
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// Slide navigation
+const slides = document.querySelectorAll('.slide');
+const totalSlides = slides.length;
+let currentSlide = 0;
+let isTransitioning = false;
+
+const dotsContainer = document.getElementById('slideDots');
+const counter = document.getElementById('slideCounter');
+
+// Create dots
+for (let i = 0; i < totalSlides; i++) {
+  const dot = document.createElement('div');
+  dot.className = 'dot' + (i === 0 ? ' active' : '');
+  dot.addEventListener('click', () => goToSlide(i));
+  dot.setAttribute('aria-label', `Go to slide ${i + 1}`);
+  dotsContainer.appendChild(dot);
+}
+
+function updateUI() {
+  const dots = dotsContainer.querySelectorAll('.dot');
+  dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+  counter.textContent = String(currentSlide + 1).padStart(2, '0') + ' / ' + String(totalSlides).padStart(2, '0');
+}
+
+function goToSlide(index) {
+  if (isTransitioning || index === currentSlide || index < 0 || index >= totalSlides) return;
+  isTransitioning = true;
+  const direction = index > currentSlide ? 1 : -1;
+  const oldSlide = slides[currentSlide];
+  const newSlide = slides[index];
+
+  // Exit old slide
+  oldSlide.classList.remove('active');
+  oldSlide.classList.add(direction > 0 ? 'exit-left' : '');
+  if (direction < 0) {
+    oldSlide.style.transform = 'translateX(80px) scale(0.95)';
+    oldSlide.style.opacity = '0';
+  }
+
+  // Prepare new slide
+  newSlide.style.transition = 'none';
+  newSlide.style.transform = direction > 0 ? 'translateX(80px) scale(0.95)' : 'translateX(-80px) scale(0.95)';
+  newSlide.style.opacity = '0';
+  newSlide.style.visibility = 'visible';
+
+  // Force reflow
+  void newSlide.offsetWidth;
+
+  // Animate in
+  newSlide.style.transition = 'all 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+  newSlide.style.transform = 'translateX(0) scale(1)';
+  newSlide.style.opacity = '1';
+  newSlide.classList.add('active');
+
+  currentSlide = index;
+  updateUI();
+
+  setTimeout(() => {
+    oldSlide.classList.remove('exit-left');
+    oldSlide.style.transform = '';
+    oldSlide.style.opacity = '';
+    oldSlide.style.visibility = '';
+    isTransitioning = false;
+  }, 850);
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => goToSlide(currentSlide - 1));
+document.getElementById('nextBtn').addEventListener('click', () => goToSlide(currentSlide + 1));
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+    e.preventDefault();
+    goToSlide(currentSlide + 1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    goToSlide(currentSlide - 1);
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    goToSlide(0);
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    goToSlide(totalSlides - 1);
+  }
+});
+
+// Touch support
+let touchStartX = 0;
+document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const diff = touchStartX - e.changedTouches[0].screenX;
+  if (Math.abs(diff) > 50) {
+    if (diff > 0) goToSlide(currentSlide + 1);
+    else goToSlide(currentSlide - 1);
+  }
+}, { passive: true });
+
+updateUI();
+</script>
+</body>
+</html>
